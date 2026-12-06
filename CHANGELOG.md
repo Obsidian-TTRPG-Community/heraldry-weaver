@@ -3,6 +3,35 @@
 All notable changes to Heraldry Weaver are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.6.1] - 2026-12-06
+
+### Fixed
+
+- **Imported art no longer restyles other imported art**
+  ([#9](https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/issues/9)).
+  A coat of arms is inline SVG, and inline SVG shares one page: ids are
+  global and a `<style>` block styles everything on it. Illustrator names its
+  colour classes `.cls-1`, `.cls-2`… in every export, and Inkscape reuses ids
+  such as `linearGradient1`, so a custom charge on a custom variation tile was
+  repainted by the tile's CSS (or the other way round) and almost vanished.
+  Every imported charge, ordinary, field, variation and fur is now made
+  self-contained when it loads:
+  - CSS from `<style>` rules and `style="…"` attributes is resolved onto each
+    shape as plain attributes;
+  - every id gets a prefix unique to its asset, and every reference follows;
+  - CSS that can't be resolved is kept but only applies inside its own asset.
+
+### Changed
+
+- **Colours set in CSS or `style="…"` now count.** Inkscape writes colours as
+  `style="fill:…"` by default, and Illustrator as CSS classes. Those colours
+  were invisible to recolouring, so such a charge stayed in its own colours
+  with recolouring on, showed an empty Recolour row, and couldn't be
+  counterchanged. All three now work, so **existing arms using such art may
+  change appearance**: a charge that was showing its original colours now
+  takes its tincture. Turn on *Original colours* for that charge to get the
+  old look back.
+
 ## [1.6.0] - 2026-11-07
 
 ### Added
@@ -191,6 +220,7 @@ are byte-for-byte identical to 1.1.0.
   library, block and inline embedding, SVG/PNG export, a public API, custom
   name sources, and a bundled fantasy charge pack.
 
+[1.6.1]: https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/releases/tag/1.6.1
 [1.6.0]: https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/releases/tag/1.6.0
 [1.5.2]: https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/releases/tag/1.5.2
 [1.5.1]: https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/releases/tag/1.5.1
