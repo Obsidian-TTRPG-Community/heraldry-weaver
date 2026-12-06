@@ -8,6 +8,7 @@ import type { ChargeDef } from './charges';
 import { chargeFromSvg, innerOf, extractPalette, type ImportOptions } from './importCharge';
 import type { CustomFur } from './tinctures';
 import { svgBox, flattenGeometry } from './svgGeometry';
+import { normaliseImport, scopeName } from './svgStyles';
 
 export interface ImportedShield {
   id: string;
@@ -104,7 +105,7 @@ export function ordinaryAssetGroups(): { label: string; ids: string[] }[] { retu
 export function ordinaryFromSvg(id: string, svg: string, opts: ImportOptions = {}): ChargeDef {
   // Crop to the artwork's ink so it centres on the shield and spans the field
   // box at 1x regardless of any padding baked into the source canvas.
-  return chargeFromSvg(id, cropToInk(svg), opts);
+  return chargeFromSvg(id, cropToInk(svg), { ...opts, scope: opts.scope ?? scopeName('o', id) });
 }
 
 // --- shields ------------------------------------------------------------------
@@ -135,7 +136,7 @@ export function isImportedField(id: string): boolean { return id in fields; }
 export function fieldAssetGroups(): { label: string; ids: string[] }[] { return groupBy(fields); }
 export function fieldFromSvg(id: string, svg: string, opts: { label?: string; category?: string } = {}): ImportedArt {
   const vb = viewBoxOf(svg);
-  const inner = innerOf(svg);
+  const inner = normaliseImport(innerOf(svg), scopeName('f', id));
   return { id, label: opts.label ?? id, category: opts.category, inner, x: vb.x, y: vb.y, w: vb.w, h: vb.h, palette: extractPalette(inner) };
 }
 
@@ -149,7 +150,7 @@ export function isImportedVariation(id: string): boolean { return id in variatio
 export function variationAssetGroups(): { label: string; ids: string[] }[] { return groupBy(variations); }
 export function variationFromSvg(id: string, svg: string, opts: { label?: string; category?: string } = {}): ImportedArt {
   const vb = viewBoxOf(svg);
-  const inner = innerOf(svg);
+  const inner = normaliseImport(innerOf(svg), scopeName('v', id));
   return { id, label: opts.label ?? id, category: opts.category, inner, x: vb.x, y: vb.y, w: vb.w, h: vb.h, palette: extractPalette(inner) };
 }
 
@@ -172,6 +173,6 @@ export function listVariationAssetIds(): string[] { return Object.keys(variation
 /** Build a CustomFur (a pre-tiled semé sheet used as a cover-filled tincture). */
 export function furFromSvg(id: string, svg: string, opts: { label?: string; category?: string } = {}): CustomFur {
   const vb = viewBoxOf(svg);
-  const inner = innerOf(svg);
+  const inner = normaliseImport(innerOf(svg), scopeName('fur', id));
   return { id, label: opts.label ?? id, category: opts.category, inner, x: vb.x, y: vb.y, w: vb.w, h: vb.h, palette: extractPalette(inner) };
 }

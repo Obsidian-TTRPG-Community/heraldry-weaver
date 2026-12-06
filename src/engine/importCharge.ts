@@ -1,5 +1,6 @@
 import type { ChargeDef } from './charges';
 import { svgBox } from './svgGeometry';
+import { normaliseImport, scopeName } from './svgStyles';
 
 // Convert an arbitrary SVG string into a ChargeDef that fits the canonical
 // 100x100 charge box. Pure and testable; the plugin layer reads files and feeds
@@ -31,7 +32,7 @@ export function extractPalette(inner: string): string[] {
   let m: RegExpExecArray | null;
   while ((m = re.exec(inner))) {
     const v = m[1].trim().toLowerCase();
-    if (v && v !== 'none' && v !== 'transparent') set.add(v);
+    if (v && v !== 'none' && v !== 'transparent' && !v.startsWith('url(')) set.add(v);
   }
   return [...set];
 }
@@ -53,6 +54,8 @@ export interface ImportOptions {
   article?: 'a' | 'an';
   /** Picker grouping label (e.g. the source subfolder path). */
   category?: string;
+  /** Namespace for the art's ids and CSS (defaults to one derived from the id). */
+  scope?: string;
 }
 
 export function chargeFromSvg(
@@ -61,7 +64,8 @@ export function chargeFromSvg(
   opts: ImportOptions = {},
 ): ChargeDef {
   const { x, y, w, h } = parseViewBox(svg);
-  const inner = innerOf(svg);
+  // Self-contained markup: CSS resolved to attributes, ids namespaced (#9).
+  const inner = normaliseImport(innerOf(svg), opts.scope ?? scopeName('c', id));
   const defaultRecolor = opts.recolor ?? true;
   const max = Math.max(w, h) || 100;
   const scale = 100 / max;
