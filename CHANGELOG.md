@@ -3,6 +3,34 @@
 All notable changes to Heraldry Weaver are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] - 2026-12-06
+
+### Added
+
+- **Colour controls for imported variation tiles**
+  ([#8](https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/issues/8)).
+  Imported tiles always drew their own colours, so the builder's Tincture 1
+  and 2 rows did nothing for them. Tiles now get the **Original colours**
+  switch that imported field images and charges already have:
+  - **On** (the default, so existing arms look the same): the tile keeps its
+    own colours, and the **Recolour** row changes any single one, with a
+    tincture swatch, the colour picker or a hex code.
+  - **Off**: the tile is painted in the field's two tinctures, however many
+    colours it has. Its colours split into a darker and a lighter group; the
+    group holding the first colour drawn (usually the tile's background)
+    takes Tincture 1, the other Tincture 2, and Tincture 1 also fills behind
+    the tile so transparent gaps show it.
+  - In tincture mode the tile blazons like a built-in variation ("Maily azure
+    and or"), and charges and ordinaries on it can be counterchanged.
+  - The Tincture 1 / 2 rows now appear for an imported tile only in tincture
+    mode. Picking a new tile starts it in its own colours.
+
+### Changed
+
+- Development dependency `obsidian` (type definitions) updated to 1.16,
+  clearing a Dependabot advisory in `moment`. The plugin never bundled
+  `moment`, so installed copies were not affected.
+
 ## [1.6.1] - 2026-12-06
 
 ### Fixed
@@ -220,6 +248,7 @@ are byte-for-byte identical to 1.1.0.
   library, block and inline embedding, SVG/PNG export, a public API, custom
   name sources, and a bundled fantasy charge pack.
 
+[1.7.0]: https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/releases/tag/1.7.0
 [1.6.1]: https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/releases/tag/1.6.1
 [1.6.0]: https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/releases/tag/1.6.0
 [1.5.2]: https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/releases/tag/1.5.2
