@@ -16,7 +16,7 @@ import {
   shieldAssetGroups, getShieldAsset,
   ordinaryAssetGroups, getOrdinaryAsset, isImportedOrdinary,
   fieldAssetGroups, getFieldAsset,
-  variationAssetGroups, getVariationAsset,
+  variationAssetGroups, getVariationAsset, divisionAssetGroups, getDivisionAsset, listDivisionAssetIds,
   listShieldAssetIds, listOrdinaryAssetIds, listFieldAssetIds, listVariationAssetIds,
 } from './engine/assets';
 import {
@@ -88,6 +88,7 @@ export class HeraldryWeaverView extends ItemView {
       ordinaries: listOrdinaryAssetIds(),
       fields: listFieldAssetIds(),
       variations: listVariationAssetIds(),
+      divisions: listDivisionAssetIds(),
       furs: listCustomFurs().map((f) => makeCustomFur(f.id)),
     };
   }
@@ -818,9 +819,11 @@ export class HeraldryWeaverView extends ItemView {
       if (f.mode !== 'plain') {
         if (showTinctures) this.fieldTinctureRow(panel, 'Tincture 2', 1);
         if (f.mode === 'division') {
-          this.selectRow(
+          this.groupedSelect(
             panel, 'Division',
-            DIVISIONS.map((d) => [d, DIVISION_LABEL[d]] as [string, string]),
+            DIVISIONS.map((d) => [d, DIVISION_LABEL[d as keyof typeof DIVISION_LABEL]] as [string, string]),
+            divisionAssetGroups(),
+            (id) => getDivisionAsset(id)?.label ?? id,
             f.division ?? 'per-pale',
             (v) => { this.spec.field.division = v as Division; this.render(); },
           );

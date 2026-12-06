@@ -9,6 +9,9 @@ import { chargeFromSvg, innerOf, extractPalette, type ImportOptions } from './im
 import type { CustomFur } from './tinctures';
 import { svgBox, flattenGeometry } from './svgGeometry';
 import { normaliseImport, scopeName } from './svgStyles';
+import { divisionFromSvg as buildDivision, type ImportedDivision } from './divisions';
+
+export type { ImportedDivision };
 
 export interface ImportedShield {
   id: string;
@@ -154,12 +157,25 @@ export function variationFromSvg(id: string, svg: string, opts: { label?: string
   return { id, label: opts.label ?? id, category: opts.category, inner, x: vb.x, y: vb.y, w: vb.w, h: vb.h, palette: extractPalette(inner) };
 }
 
+// --- divisions (partition lines painted in the field tinctures, #7) -------------
+
+const divisions: Record<string, ImportedDivision> = {};
+export function registerDivisionAsset(d: ImportedDivision): void { divisions[d.id] = d; }
+export function clearDivisionAssets(): void { for (const k of Object.keys(divisions)) delete divisions[k]; }
+export function getDivisionAsset(id: string): ImportedDivision | undefined { return divisions[id]; }
+export function isImportedDivision(id: string): boolean { return id in divisions; }
+export function divisionAssetGroups(): { label: string; ids: string[] }[] { return groupBy(divisions); }
+export function divisionFromSvg(id: string, svg: string, opts: { label?: string; category?: string } = {}): ImportedDivision | null {
+  return buildDivision(id, svg, opts);
+}
+
 /** Clear every imported non-charge asset (charges are cleared separately). */
 export function clearAllAssets(): void {
   clearOrdinaryAssets();
   clearShieldAssets();
   clearFieldAssets();
   clearVariationAssets();
+  clearDivisionAssets();
 }
 
 /** Flat id lists, used by the random generator when custom rolls are enabled. */
@@ -167,6 +183,7 @@ export function listOrdinaryAssetIds(): string[] { return Object.keys(ordinaries
 export function listShieldAssetIds(): string[] { return Object.keys(shields); }
 export function listFieldAssetIds(): string[] { return Object.keys(fields); }
 export function listVariationAssetIds(): string[] { return Object.keys(variations); }
+export function listDivisionAssetIds(): string[] { return Object.keys(divisions); }
 
 // --- custom furs (built here, registered into the tincture layer) -------------
 

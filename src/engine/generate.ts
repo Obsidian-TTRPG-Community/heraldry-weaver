@@ -24,6 +24,7 @@ export interface GenerateOptions {
   ordinaries?: string[];   // imported ordinary ids
   fields?: string[];       // imported field-image ids
   variations?: string[];   // imported variation ids
+  divisions?: string[];    // imported division ids
   furs?: Tincture[];       // custom fur tinctures (cfur:<id>)
 }
 
@@ -69,7 +70,7 @@ function generateField(rng: RNG, fur: RNG, img: RNG, opts: GenerateOptions): Fie
   // the two regions always read cleanly against each other.
   const second = contrastingWith(rng, base);
   if (mode === 'division') {
-    return { mode, tinctures: [base, second], division: rng.pick(DIVISIONS) };
+    return { mode, tinctures: [base, second], division: rng.pick([...DIVISIONS, ...(opts.divisions ?? [])]) };
   }
   const varPool = [...VARIATIONS, ...(opts.variations ?? [])];
   return { mode, tinctures: [base, second], variation: rng.pick(varPool) };

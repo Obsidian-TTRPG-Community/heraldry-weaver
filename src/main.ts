@@ -12,7 +12,7 @@ import {
   ordinaryFromSvg, registerOrdinaryAsset,
   shieldFromSvg, registerShieldAsset,
   fieldFromSvg, registerFieldAsset,
-  variationFromSvg, registerVariationAsset,
+  variationFromSvg, registerVariationAsset, divisionFromSvg, registerDivisionAsset,
   furFromSvg,
 } from './engine/assets';
 import { registerCustomFur, clearCustomFurs } from './engine/tinctures';
@@ -76,7 +76,7 @@ interface BlockParams {
 let uidCounter = 0;
 
 /** Reserved type-subfolders scanned under the asset root, one per element. */
-export const RESERVED_ASSET_FOLDERS = ['charges', 'ordinaries', 'shields', 'fields', 'variations', 'furs'] as const;
+export const RESERVED_ASSET_FOLDERS = ['charges', 'ordinaries', 'shields', 'fields', 'variations', 'divisions', 'furs'] as const;
 
 export default class HeraldryWeaverPlugin extends Plugin {
   settings: HeraldrySettings = { ...DEFAULT_SETTINGS };
@@ -221,7 +221,7 @@ export default class HeraldryWeaverPlugin extends Plugin {
 
   /**
    * Scan the asset root's reserved type-subfolders (charges/, ordinaries/,
-   * shields/, fields/, variations/) for .svg and .wmf files and register each
+   * shields/, fields/, variations/, divisions/, furs/) for .svg and .wmf files and register each
    * as the matching element. Within a type folder, nested subfolders become
    * picker categories. Falls back to migrating the old chargeFolder setting.
    */
@@ -330,6 +330,10 @@ export default class HeraldryWeaverPlugin extends Plugin {
     await scanType('variations', (id, svg, base, category) => {
       registerVariationAsset(variationFromSvg(id, svg, { label: base, category }));
       this.importedCharges.push(id);
+    });
+    await scanType('divisions', (id, svg, base, category) => {
+      const d = divisionFromSvg(id, svg, { label: base, category });
+      if (d) registerDivisionAsset(d);
     });
     await scanType('furs', (id, svg, base, category) => {
       registerCustomFur(furFromSvg(id, svg, { label: base, category }));

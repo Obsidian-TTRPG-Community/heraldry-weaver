@@ -1,5 +1,6 @@
 import type {
   Division,
+  BuiltinDivision,
   Variation,
   OrdinaryType,
   Arrangement,
@@ -89,7 +90,7 @@ export const ARRANGEMENTS: readonly Arrangement[] = [
   'two-and-one',
 ];
 
-export const DIVISION_LABEL: Record<Division, string> = {
+export const DIVISION_LABEL: Record<BuiltinDivision, string> = {
   'per-pale': 'Per pale',
   'per-fess': 'Per fess',
   'per-bend': 'Per bend',

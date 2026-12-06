@@ -208,6 +208,7 @@ Weaver`). Inside it, six **reserved subfolders** each map to one element type:
 | `shields/` | escutcheon outlines |
 | `fields/` | background images / full field art |
 | `variations/` | tiling field patterns |
+| `divisions/` | divisions of the field with any line (nebuly, embattled…), painted in the field's two tinctures |
 | `furs/` | semé / fur sheets used as recolourable tinctures |
 
 Click **Create subfolders** in settings to make them all at once, drop your
@@ -234,6 +235,7 @@ folder:
 | `charges/` | the **page** (viewBox) | the page is centred in the charge's square slot, so padding on the page makes the charge smaller |
 | `fields/` | the **page** | scaled to **cover** the field box; whatever overhangs is cropped (a 4 : 5 page crops almost nothing) |
 | `variations/` | the **page** = exactly one tile | tiled at 40 units per tile width |
+| `divisions/` | the **ground shape** if there is one, else the page | stretched onto the field box, so its edges meet the shield's |
 | `furs/` | the **page** | scaled to cover the field box, like a field |
 
 Tips:
@@ -244,6 +246,15 @@ Tips:
 - **Fields, variations, furs, charges** — the page is the frame. In Inkscape,
   *Document Properties → Resize to content* (Shift+Ctrl+R) makes the page match
   the drawing; in Illustrator use *Object → Artboards → Fit to Artwork Bounds*.
+- **Divisions** — colours don't matter, **shape order** does. If the first
+  filled shape covers the whole drawing (a filled escutcheon), it is the ground
+  and takes **Tincture 1**; every filled shape after it takes **Tincture 2**.
+  Without such a ground, every filled shape is Tincture 2 on a Tincture 1
+  field, framed by the page. Outlines (strokes) and text are ignored. Edges
+  that follow the ground's outline are extended past it, so a division drawn
+  on a differently shaped escutcheon still fills ours to the edge. The
+  "Device" SVGs on [heraldicart.org](https://heraldicart.org/) (e.g. its
+  *Per Bend Nebuly* set) work as they are, mono or grey.
 - **Fields** that aren't 4 : 5 still work — the **size** and **X/Y offset**
   sliders choose which part shows.
 - **Charges** drawn off-centre on their page can be re-centred by eye with the
@@ -258,7 +269,7 @@ tincture by default; turn *Recolour imported charges* off, or use the per-item
 own palette. **Image fields** add a background-tincture control, **size and
 X/Y offset** sliders to fine-tune the fit (useful when the art's shape doesn't
 match the shield), plus the same colour editor, and **furs** are recolourable
-tinctures usable on fields and divisions. By default custom content is **excluded from random rolls** to keep
+tinctures usable on fields and divisions. Imported **divisions** always take the field's two tinctures, so they blazon and counterchange like the built-ins. By default custom content is **excluded from random rolls** to keep
 generation's curated look — switch on **Include custom content in rolls** to let
 the dice draw from everything in your reserved folders.
 

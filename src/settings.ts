@@ -13,14 +13,14 @@ export interface HeraldrySettings {
   /** Escutcheon outline colour. */
   outline: string;
   /** Vault-relative asset root; reserved subfolders (charges/, ordinaries/,
-   *  shields/, fields/, variations/) supply each element type. */
+   *  shields/, fields/, variations/, divisions/, furs/) supply each element type. */
   assetFolder: string;
   /** Vault-relative folder scanned for custom charge art (.svg/.wmf; Tier 2). */
   chargeFolder: string;
   /** Recolour imported charges to the chosen tincture (treat as silhouettes). */
   recolorImports: boolean;
   /** Let the Roll generator pull in imported assets (charges, ordinaries,
-   *  shields, fields, variations, furs) as well as the built-ins. */
+   *  shields, fields, variations, divisions, furs) as well as the built-ins. */
   includeCustomInRolls: boolean;
   /** Frontmatter property bare references read for a per-note seed. */
   seedProperty: string;
@@ -230,6 +230,7 @@ export class HeraldrySettingTab extends PluginSettingTab {
             ['shields/', 'escutcheon outlines'],
             ['fields/', 'background images / full field art'],
             ['variations/', 'tiling field patterns'],
+            ['divisions/', 'divisions of the field with fancy lines (nebuly, embattled\u2026)'],
             ['furs/', 'sem\u00e9 / fur sheets used as tinctures'],
           ] as [string, string][]) {
             const li = ul.createEl('li');
@@ -256,7 +257,7 @@ export class HeraldrySettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName('Asset folder')
-      .setDesc('Vault folder with reserved type-subfolders: charges/, ordinaries/, shields/, fields/, variations/, furs/. Drop .svg or .wmf files into the matching subfolder; nested folders within each become picker categories. (WMF is the vector format from sites like heraldryclipart.com; EPS isn\u2019t supported, but those assets ship a WMF twin.)')
+      .setDesc('Vault folder with reserved type-subfolders: charges/, ordinaries/, shields/, fields/, variations/, divisions/, furs/. Drop .svg or .wmf files into the matching subfolder; nested folders within each become picker categories. (WMF is the vector format from sites like heraldryclipart.com; EPS isn\u2019t supported, but those assets ship a WMF twin.)')
       .addText((t) =>
         t
           .setValue(this.plugin.settings.assetFolder)
@@ -285,7 +286,7 @@ export class HeraldrySettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName('Recolour imported charges')
-      .setDesc('Treat imported charges/ordinaries as silhouettes and recolour to the chosen tincture. Turn this off to keep original colours (recommended for full-colour clip-art such as heraldic achievements). Shields, fields and variations always keep their own artwork.')
+      .setDesc('Treat imported charges/ordinaries as silhouettes and recolour to the chosen tincture. Turn this off to keep original colours (recommended for full-colour clip-art such as heraldic achievements). Other imported art has its own colour controls in the builder; divisions always take the field tinctures.')
       .addToggle((t) =>
         t.setValue(this.plugin.settings.recolorImports).onChange(async (v) => {
           this.plugin.settings.recolorImports = v;
@@ -297,7 +298,7 @@ export class HeraldrySettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName('Include custom content in rolls')
-      .setDesc('Let the Roll tab use your imported assets — custom charges, ordinaries, shields, fields, variations and furs — alongside the built-ins. Off by default so rolls stay reproducible.')
+      .setDesc('Let the Roll tab use your imported assets — custom charges, ordinaries, shields, fields, variations, divisions and furs — alongside the built-ins. Off by default so rolls stay reproducible.')
       .addToggle((t) =>
         t.setValue(this.plugin.settings.includeCustomInRolls).onChange(async (v) => {
           this.plugin.settings.includeCustomInRolls = v;

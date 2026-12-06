@@ -1,6 +1,6 @@
 import { labelOf } from './tinctures';
 import { getCharge } from './charges';
-import { getOrdinaryAsset, getFieldAsset, getVariationAsset } from './assets';
+import { getOrdinaryAsset, getFieldAsset, getVariationAsset, getDivisionAsset } from './assets';
 import { positionOf } from './options';
 import { counterchangeable } from './counterchange';
 import type { Spec, Field, Ordinary, ChargeGroup, Position } from './types';
@@ -44,7 +44,8 @@ function fieldBlazon(field: Field): string {
   }
   const [a, b] = field.tinctures;
   if (field.mode === 'division' && field.division) {
-    return `${DIVISION_WORD[field.division]} ${labelOf(a)} and ${labelOf(b)}`;
+    const word = DIVISION_WORD[field.division] ?? getDivisionAsset(field.division)?.label ?? field.division;
+    return `${word} ${labelOf(a)} and ${labelOf(b)}`;
   }
   if (field.mode === 'variation' && field.variation) {
     const word = VARIATION_WORD[field.variation];

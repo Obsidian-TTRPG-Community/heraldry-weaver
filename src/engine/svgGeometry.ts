@@ -418,9 +418,29 @@ export interface Geometry {
  * masks, patterns, `display:none`) are skipped.
  */
 export function flattenGeometry(inner: string): Geometry {
-  const tagRe = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<[!?][^>]*>|<(\/?)([A-Za-z][\w:.-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g;
-  const stack: { name: string; m: Matrix; skip: boolean }[] = [{ name: '', m: IDENTITY, skip: false }];
   const all: Seg[] = [];
+  for (const sh of shapeList(inner)) all.push(...sh.segs);
+  return { d: segsToD(all), bounds: segsBounds(all) };
+}
+
+export interface Shape {
+  /** The shape's outline, transforms applied, in the root user space. */
+  segs: Seg[];
+  /** Effective fill after inheritance (SVG default black), lower-cased. */
+  fill: string;
+}
+
+/**
+ * Every drawn shape in document order, with transforms baked in and its
+ * inherited fill resolved. Expects presentation attributes (run CSS through
+ * normaliseImport first); non-rendered subtrees and `display:none` are skipped.
+ */
+export function shapeList(inner: string): Shape[] {
+  const tagRe = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<[!?][^>]*>|<(\/?)([A-Za-z][\w:.-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g;
+  const stack: { name: string; m: Matrix; skip: boolean; fill: string }[] = [
+    { name: '', m: IDENTITY, skip: false, fill: '#000000' },
+  ];
+  const out: Shape[] = [];
   let t: RegExpExecArray | null;
   while ((t = tagRe.exec(inner))) {
     if (!t[2]) continue; // comment / CDATA / doctype / PI
@@ -437,10 +457,12 @@ export function flattenGeometry(inner: string): Geometry {
     const hidden = attrOf(attrs, 'display') === 'none' || /display\s*:\s*none/i.test(attrOf(attrs, 'style') ?? '');
     const skip = top.skip || hidden || NON_RENDERED.has(name);
     const m = skip ? top.m : multiply(top.m, parseTransform(attrOf(attrs, 'transform')));
-    if (!t[4]) stack.push({ name, m, skip });
+    const ownFill = attrOf(attrs, 'fill');
+    const fill = ownFill && ownFill.trim().toLowerCase() !== 'inherit' ? ownFill.trim().toLowerCase() : top.fill;
+    if (!t[4]) stack.push({ name, m, skip, fill });
     if (skip) continue;
     const d = shapeD(name, attrs);
-    if (d) all.push(...transformSegs(parsePath(d), m));
+    if (d) out.push({ segs: transformSegs(parsePath(d), m), fill });
   }
-  return { d: segsToD(all), bounds: segsBounds(all) };
+  return out;
 }

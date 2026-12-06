@@ -25,13 +25,15 @@ export type TinctureClass = 'metal' | 'colour' | 'fur';
 // How the field (background) is treated.
 export type FieldMode = 'plain' | 'division' | 'variation' | 'image';
 
-export type Division =
+/** Built-in divisions; imported division ids are also accepted. */
+export type BuiltinDivision =
   | 'per-pale'
   | 'per-fess'
   | 'per-bend'
   | 'per-chevron'
   | 'per-saltire'
   | 'quarterly';
+export type Division = BuiltinDivision | (string & {});
 
 /** Built-in variations; imported variation ids are also accepted. */
 export type BuiltinVariation = 'barry' | 'paly' | 'checky';

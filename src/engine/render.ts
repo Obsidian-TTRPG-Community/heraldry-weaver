@@ -5,6 +5,7 @@ import {
   getShieldAsset,
   getFieldAsset,
   getVariationAsset,
+  getDivisionAsset,
   fitTransform,
 } from './assets';
 import { hexOf, furInfo, parseCustomFur } from './tinctures';
@@ -183,6 +184,16 @@ function customFurPattern(def: { inner: string; x?: number; y?: number; w: numbe
 function divisionRegions(field: Field, defs: Defs): string {
   const a = paint(field.tinctures[0], defs);
   const b = paint(field.tinctures[1] ?? field.tinctures[0], defs);
+  // Imported division (#7): Tincture 1 ground, its regions in Tincture 2, the
+  // art's frame stretched onto the field box so its edges meet the shield's.
+  const imported = field.division ? getDivisionAsset(field.division) : undefined;
+  if (imported) {
+    const { box, regions } = imported;
+    const fw = FIELD_BOUNDS.x1 - FIELD_BOUNDS.x0, fh = FIELD_BOUNDS.y1 - FIELD_BOUNDS.y0;
+    const t = `translate(${n(FIELD_BOUNDS.x0)} ${n(FIELD_BOUNDS.y0)}) scale(${n(fw / box.w)} ${n(fh / box.h)}) translate(${n(-box.x)} ${n(-box.y)})`;
+    return `<rect x="0" y="0" width="200" height="230" fill="${a}"/>` +
+      `<g transform="${t}" fill="${b}" stroke="none">${regions.map((d) => `<path d="${d}"/>`).join('')}</g>`;
+  }
   switch (field.division) {
     case 'per-pale':
       return (
