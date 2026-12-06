@@ -3,6 +3,31 @@
 All notable changes to Heraldry Weaver are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.8.0] - 2026-12-06
+
+### Added
+
+- **Custom divisions** ([#7](https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/issues/7)).
+  A new `divisions/` asset folder takes divisions of the field drawn with any
+  line — nebuly, embattled, dovetailed — and paints them in the field's two
+  tinctures.
+  - **Shape order decides the tinctures, not colour**, because common sources
+    draw both halves in the same colour. If the first filled shape covers the
+    whole drawing (a filled escutcheon) it is the ground, **Tincture 1**; every
+    filled shape after it is **Tincture 2**. Without such a ground, each filled
+    shape is Tincture 2 on a Tincture 1 field. Outlines and text are ignored.
+  - The ground (or the page, without one) is stretched onto the field box, so
+    the division's edges meet the shield's. Edges that follow the source
+    escutcheon's outline are extended past it, so a division drawn on a
+    differently shaped shield still fills ours to the edge.
+  - The "Device" SVGs from [heraldicart.org](https://heraldicart.org/), mono
+    or grey, work as they are.
+  - Imported divisions appear in the builder's **Division** list, blazon as
+    "*name* azure and or" (name the file "Per bend nebuly" and it reads that
+    way), can be counterchanged, and join random rolls when *Include custom
+    content in rolls* is on.
+  - README: a `divisions/` row in the asset tables and a tip on preparing them.
+
 ## [1.7.0] - 2026-12-06
 
 ### Added
@@ -248,6 +273,7 @@ are byte-for-byte identical to 1.1.0.
   library, block and inline embedding, SVG/PNG export, a public API, custom
   name sources, and a bundled fantasy charge pack.
 
+[1.8.0]: https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/releases/tag/1.8.0
 [1.7.0]: https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/releases/tag/1.7.0
 [1.6.1]: https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/releases/tag/1.6.1
 [1.6.0]: https://github.com/Obsidian-TTRPG-Community/heraldry-weaver/releases/tag/1.6.0
