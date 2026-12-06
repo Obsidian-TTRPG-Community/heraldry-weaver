@@ -50,7 +50,9 @@ function fieldBlazon(field: Field): string {
     const word = VARIATION_WORD[field.variation];
     if (word) return `${word} ${labelOf(a)} and ${labelOf(b)}`;
     const v = getVariationAsset(field.variation);
-    return v ? v.label : labelOf(a);
+    if (!v) return labelOf(a);
+    // Painted in the field tinctures it blazons like a built-in variation.
+    return field.keepColour === false ? `${v.label} ${labelOf(a)} and ${labelOf(b ?? a)}` : v.label;
   }
   return labelOf(a);
 }

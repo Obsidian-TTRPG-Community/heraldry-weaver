@@ -45,10 +45,12 @@ export interface Field {
   variation?: Variation;
   /** Imported field-art id when mode is 'image'. */
   image?: string;
-  /** For 'image' fields: keep the art's own colours (default true). When false
-   *  the art is flattened to a silhouette in tinctures[0]. */
+  /** For 'image' fields and imported variation tiles: keep the art's own
+   *  colours (default true). When false, image art is flattened to a
+   *  silhouette in tinctures[0], and a tile is painted in tinctures[0] and [1]. */
   keepColour?: boolean;
-  /** For 'image' fields: remap specific source colours (hex) to tincture hexes. */
+  /** For 'image' fields and imported tiles kept in their own colours: remap
+   *  specific source colours (hex) to tincture hexes. */
   colourMap?: Record<string, string>;
   /** For 'image' fields: tincture filled behind the art (covers any transparent
    *  areas in the source). Undefined = no background (transparent). */

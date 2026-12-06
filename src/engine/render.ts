@@ -11,7 +11,7 @@ import { hexOf, furInfo, parseCustomFur } from './tinctures';
 import type { FurInfo } from './tinctures';
 import { getCharge } from './charges';
 import { counterchangeable } from './counterchange';
-import { stripColours, applyColourMap } from './importCharge';
+import { stripColours, applyColourMap, splitTones } from './importCharge';
 import { positionOf } from './options';
 import type {
   Spec,
@@ -223,22 +223,47 @@ function divisionRegions(field: Field, defs: Defs): string {
 
 function variationRegions(field: Field, defs: Defs): string {
   // Imported tiling variation: register a pattern of the art and fill the field.
+  // By default the tile keeps its own colours (optionally remapped one by one);
+  // with keepColour === false it is painted in the field's two tinctures (#8).
   const v = field.variation;
   if (v) {
     const art = getVariationAsset(v);
     if (art) {
       const tileW = 40;
       const tileH = art.w > 0 ? 40 * (art.h / art.w) : 40;
-      const id = `hw-var-${v.replace(/[^A-Za-z0-9]+/g, '-')}-${defs.uid}`;
+      const tinctured = field.keepColour === false;
+      const t0 = field.tinctures[0];
+      const t1 = field.tinctures[1] ?? t0;
+      // The id carries the tinctures, so the counterchange source (same tile,
+      // tinctures swapped) gets its own pattern rather than reusing this one.
+      const key = tinctured ? `${t0}-${t1}` : 'own';
+      const id = `hw-var-${`${v}-${key}`.replace(/[^A-Za-z0-9]+/g, '-')}-${defs.uid}`;
       if (!defs.patterns.has(id)) {
+        let body: string;
+        if (tinctured) {
+          const [first, second] = splitTones(art.palette);
+          const p0 = paint(t0, defs), p1 = paint(t1, defs);
+          const map: Record<string, string> = {};
+          for (const c of first) map[c.toLowerCase()] = p0;
+          for (const c of second) map[c.toLowerCase()] = p1;
+          // Unfilled shapes (default black) are pattern, so they take the second tincture.
+          body = `<g fill="${p1}">${applyColourMap(art.inner, map)}</g>`;
+        } else if (field.colourMap && Object.keys(field.colourMap).length) {
+          body = applyColourMap(art.inner, field.colourMap);
+        } else {
+          body = art.inner;
+        }
         const s = tileW / (art.w || 1);
         defs.patterns.set(
           id,
           `<pattern id="${id}" patternUnits="userSpaceOnUse" x="${FIELD_BOUNDS.x0}" y="${FIELD_BOUNDS.y0}"` +
-            ` width="${n(tileW)}" height="${n(tileH)}"><g transform="scale(${n(s)}) translate(${n(-(art.x ?? 0))} ${n(-(art.y ?? 0))})">${art.inner}</g></pattern>`,
+            ` width="${n(tileW)}" height="${n(tileH)}"><g transform="scale(${n(s)}) translate(${n(-(art.x ?? 0))} ${n(-(art.y ?? 0))})">${body}</g></pattern>`,
         );
       }
-      return `<rect x="0" y="0" width="200" height="230" fill="url(#${id})"/>`;
+      // In tincture mode the first tincture is the ground, so transparent parts
+      // of the tile show it rather than nothing.
+      const ground = tinctured ? `<rect x="0" y="0" width="200" height="230" fill="${paint(t0, defs)}"/>` : '';
+      return `${ground}<rect x="0" y="0" width="200" height="230" fill="url(#${id})"/>`;
     }
   }
   const a = paint(field.tinctures[0], defs);

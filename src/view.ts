@@ -809,9 +809,14 @@ export class HeraldryWeaverView extends ItemView {
         this.fieldTinctureRow(panel, 'Tincture', 0);
       }
     } else {
-      this.fieldTinctureRow(panel, f.mode === 'plain' ? 'Tincture' : 'Tincture 1', 0);
+      // An imported tile keeps its own colours unless switched to the field's
+      // tinctures (#8); its tincture rows only mean something in that mode.
+      const tile = f.mode === 'variation' && f.variation ? getVariationAsset(f.variation) : undefined;
+      if (tile && f.keepColour === undefined) f.keepColour = true;
+      const showTinctures = !tile || f.keepColour === false;
+      if (showTinctures) this.fieldTinctureRow(panel, f.mode === 'plain' ? 'Tincture' : 'Tincture 1', 0);
       if (f.mode !== 'plain') {
-        this.fieldTinctureRow(panel, 'Tincture 2', 1);
+        if (showTinctures) this.fieldTinctureRow(panel, 'Tincture 2', 1);
         if (f.mode === 'division') {
           this.selectRow(
             panel, 'Division',
@@ -826,8 +831,18 @@ export class HeraldryWeaverView extends ItemView {
             variationAssetGroups(),
             (id) => getVariationAsset(id)?.label ?? id,
             f.variation ?? 'barry',
-            (v) => { this.spec.field.variation = v as Variation; this.render(); },
+            (v) => {
+              const field = this.spec.field;
+              field.variation = v as Variation;
+              // A new tile starts in its own colours, with no leftover remaps.
+              delete field.colourMap;
+              this.colourEdit = null;
+              if (getVariationAsset(v)) field.keepColour = true;
+              else delete field.keepColour;
+              this.render();
+            },
           );
+          if (tile) this.colourEditor(panel, f, tile.palette, 'field');
         }
       }
     }
